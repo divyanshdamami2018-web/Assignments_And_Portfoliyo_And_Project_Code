@@ -45,7 +45,43 @@ const getReviews = async (queryParams) => {
   };
 };
 
+const getReviewById = async (id) => {
+  const review = await ReviewModel.findById(id);
+
+  if (!review) {
+    throw apiError.notFound("Review");
+  }
+
+  return review;
+};
+
+const updateReview = async (id, updateData) => {
+  const review = await ReviewModel.findById(id);
+
+  if (!review) {
+    throw apiError.notFound("Review");
+  }
+
+  Object.assign(review, updateData);
+  await review.save();
+
+  return review;
+};
+
+const deleteReview = async (id) => {
+  const review = await ReviewModel.findByIdAndDelete(id);
+
+  if (!review) {
+    throw apiError.notFound("Review");
+  }
+
+  return review;
+};
+
 module.exports = {
   createReview,
   getReviews,
+  getReviewById,
+  updateReview,
+  deleteReview,
 };
