@@ -1,5 +1,3 @@
-
-
 const authService = require("../service/authService");
 
 /**
@@ -7,17 +5,10 @@ const authService = require("../service/authService");
  * @route  POST /auth/register
  */
 const registerUser = async (req, res) => {
-  try {
- 
-    const { name, email, password, role } = req.body;
+  const { name, email, password, role } = req.body;
 
-    await authService.registerService({ name, email, password, role });
-    res.send("user created successfully");
-  } catch (err) {
-  
-    res.status(500).send("internal server error");
-    console.log(err);
-  }
+  await authService.registerService({ name, email, password, role });
+  res.send("user created successfully");
 };
 
 /**
@@ -25,19 +16,13 @@ const registerUser = async (req, res) => {
  * @route  POST /auth/login
  */
 const loginUser = async (req, res) => {
-  try {
-    const { email, password } = req.body;
+  const { email, password } = req.body;
 
-    // Service token banake wapas karti hai
-    const token = await authService.loginService({ email, password });
+  // Service token banake wapas karti hai
+  const token = await authService.loginService({ email, password });
 
-    res.cookie("token", token, { httpOnly: true });
-    res.send("login successful");
-  } catch (err) {
-  
-    res.status(500).send("internal server error");
-    console.log(err);
-  }
+  res.cookie("token", token, { httpOnly: true });
+  res.send("login successful");
 };
 
 /**
@@ -46,10 +31,8 @@ const loginUser = async (req, res) => {
  */
 const logoutUser = (req, res) => {
   try {
-   
     res.clearCookie("token", { httpOnly: true });
     res.send("logout successfully");
-
   } catch (err) {
     console.log(err);
   }

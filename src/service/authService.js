@@ -1,10 +1,9 @@
-
-
 const AuthModel = require("../model/authModel");
-  
+
 const bcrypt = require("bcrypt");
 
 const jwt = require("jsonwebtoken");
+const apiError = require("../utils/apiError");
 
 require("dotenv").config();
 
@@ -16,14 +15,13 @@ const registerService = async (data) => {
 
   const userExist = await AuthModel.findOne({ email });
   if (userExist) {
-
-    throw new Error("user already exist");
+    throw apiError.conflict(`Email '${email}' already exists`);
   }
 
   const newUser = {
     name: name,
     email: email,
- 
+
     password: password,
     role: role,
   };
@@ -32,20 +30,18 @@ const registerService = async (data) => {
 };
 
 const loginService = async (data) => {
-
   console.log(process.env.secret_key);
 
   const { email, password } = data;
 
   const userExist = await AuthModel.findOne({ email });
   if (!userExist) {
-    throw new Error("user not found");
+    throw apiError.unauthorized("Invalid credentials");
   }
 
   const isMatch = await bcrypt.compare(password, userExist.password);
   if (!isMatch) {
-   
-    throw new Error("invalid credentials");
+    throw apiError.unauthorized("Invalid credentials");
   }
 
   const token = jwt.sign({ id: userExist._id }, secretKey, { expiresIn: "1h" });

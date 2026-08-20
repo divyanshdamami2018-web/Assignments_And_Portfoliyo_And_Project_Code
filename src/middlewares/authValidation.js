@@ -1,32 +1,30 @@
-
 const jwt = require("jsonwebtoken");
 
 let secretKey = process.env.secret_key;
 
 const AuthModel = require("../model/authModel");
+const apiError = require("../utils/apiError");
 
 const authMiddleware = async (req, res, next) => {
- 
-  const token = req.cookies.token;
+  try {
+    const token = req.cookies?.token;
 
-  if (!token) {
-    return res.status(401).send("Access denied. No token provided.");
+    if (!token) {
+      return next(apiError.unauthorized("Access denied. No token provided."));
+    }
+
+    const decoded = jwt.verify(token, secretKey);
+    const userData = await AuthModel.findById(decoded.id);
+
+    if (!userData) {
+      return next(apiError.unauthorized("Please login first"));
+    }
+
+    req.user = userData;
+    next();
+  } catch (error) {
+    next(error);
   }
-  const decoded = jwt.verify(token, secretKey);
-  if (!decoded) {
-    return res.status(400).send("please login again.");
-  }
-
-  console.log("decoded", decoded);
-
- 
-  const userData = await AuthModel.findById(decoded.id);
-
-  
-  req.user = userData;
-
-
-  next();
 };
 
 module.exports = authMiddleware;
