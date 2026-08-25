@@ -1,0 +1,46 @@
+* {
+  margin: 0;
+  padding:0;
+  box-sizing: border-box;
+  cursor :pointer;
+}
+.navbar{
+     background-color: #faf8f8;
+  color: rgb(2, 2, 2);
+  display: flex;
+justify-content: space-between; 
+  align-items: center;
+  padding: 15px 30px;
+}
+.links{
+    list-style: none;
+    display:flex;
+   font-size: 15px;
+   gap: 10px;
+}
+.logo{
+    font-size: 25px;
+    color: rgb(6, 5, 3);
+   border-color: black;
+}
+button{
+    padding: 10px 20px;
+    background-color: orange;
+    border-radius: 20px;
+    cursor: pointer;
+}
+.emoji {
+  font-size: 24px;
+  
+}
+.symbol{
+    display: flex;
+}
+span{
+    color: orange;
+}
+.links a{
+  color: black;
+  padding-right: 20px;
+  text-decoration: none;
+}

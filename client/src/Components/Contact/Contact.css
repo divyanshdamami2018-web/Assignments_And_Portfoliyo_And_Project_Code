@@ -1,0 +1,106 @@
+.contact{
+    display: flex;
+    background-color:black;
+    margin-left: 20px;
+    color: white;
+    border-radius: 20px;
+    margin-top: 40px;
+    margin-bottom: 60px;
+}
+.contact-info{
+    text-align: start;
+    margin-left: 40px;
+    margin-top: 40px;
+    margin-bottom: 40px;
+
+}
+.contact-info h3{
+color: orange;
+}
+.contact-info h1{
+color: white;
+  margin-top: 40px;
+    margin-bottom: 40px;
+}
+.contact-info p{
+    margin-bottom: 20px;
+}
+.contact-info {
+  flex: 1;
+}
+
+.contact-info h3 {
+  color: #f4a63d;
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.contact-info h1 {
+  font-size: 55px;
+  color: #f5f3f3;
+  line-height: 1.1;
+}
+
+.contact-info  p {
+  color: #f9f9f9;
+  font-size: 17px;
+  line-height: 1.8;
+  margin: 35px 0;
+}
+
+.mail p {
+  font-size: 17px;
+  color: white;
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+
+/* Right Side Form */
+
+.contact-form {
+  flex: 1;
+  background: #050505;
+  padding: 40px;
+  border-radius: 20px;
+ 
+
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+.contact-form input {
+  width: 100%;
+  padding: 18px 20px;
+  border: 1px solid #060505;
+  border-radius: 12px;
+  font-size: 16px;
+  outline: none;
+  transition: 0.3s;
+  padding-top: 20px;
+}
+
+.contact-form input:focus {
+  border-color: #f4a63d;
+  box-shadow: 0 0 8px rgba(244, 166, 61, 0.25);
+}
+
+.contact-form button {
+  margin-top: 10px;
+  padding: 16px;
+  border: none;
+  border-radius: 50px;
+  background: #f4a63d;
+  color: #111;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.contact-form button:hover {
+  background: #e89b28;
+  transform: translateY(-3px);
+}

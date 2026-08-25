@@ -1,0 +1,107 @@
+.services {
+    margin-top: 150px;
+    margin-bottom: 100px;
+}
+
+.services h3 {
+    color: orange;
+    text-align: start;
+    margin-bottom: 35px;
+    margin-left: 30px;
+}
+
+.services h1 {
+    margin-left: 30px;
+
+    text-align: start;
+    margin-bottom: 35px;
+}
+
+.card {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-left: 20px;
+    margin-right: 20px;
+
+
+}
+
+.card_1 {
+    border: 2px solid black;
+    border-radius: 20px;
+    padding-bottom: 20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    flex: 1;
+    min-width: 300px;
+    text-align: left;
+    
+}
+
+.card_2 {
+    border-color: black;
+    background-color: black;
+    border-radius: 20px;
+    color: white;
+    padding-left: 20px;
+    flex: 1;
+    min-width: 300px;
+    text-align: left;
+    padding-right: 20px;
+}
+
+.card_1 h2 {
+
+    margin-bottom: 40px;
+    margin-top: 20px;
+
+
+}
+
+.card_2 h2 {
+
+    margin-bottom: 40px;
+    margin-top: 20px;
+    color: white;
+
+}
+
+.card_3 h2 {
+
+    margin-bottom: 40px;
+    margin-top: 20px;
+
+
+}
+
+.card_3 {
+    border: 2px solid black;
+    text-align: left;
+    border-radius: 20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    flex: 1;
+    min-width: 300px;
+}
+
+
+
+/* .card_1 p {
+    margin-bottom: 20px;
+}
+
+.card_2 p {
+    margin-bottom: 20px;
+} */
+/* 
+.card_3 p {
+    margin-bottom: 20px;
+} */
+
+.card_1:hover,
+.card_2:hover,
+.card_3:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+}

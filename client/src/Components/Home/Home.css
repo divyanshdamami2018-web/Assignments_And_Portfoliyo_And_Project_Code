@@ -1,0 +1,85 @@
+.home {
+    display: flex;
+    flex-direction: row;
+    margin-top: 40px;
+    margin-bottom: 100px;
+}
+
+.pic {
+      width: 150px;
+    /* height: 300px; */
+    object-fit: cover; 
+    margin-left: 200px;
+    margin-top: 25px; 
+}
+
+.card1 h3 {
+    color: orange;
+    margin-bottom: 10px;
+    text-align: start;
+    margin-left: 20px;
+
+
+}
+
+.card1 h1 {
+    margin-bottom: 30px;
+    text-align: start;
+    margin-left: 20px;
+}
+
+.card1 h2 {
+    margin-bottom: 30px;
+    text-align: start;
+    margin-left: 20px;
+    max-width: 400px;
+}
+
+.button {
+    display: flex;
+
+    margin-bottom: 30px;
+    text-align: start;
+    margin-left: 20px;
+    padding: 10px;
+  
+}
+
+.button1 {
+    background-color: black;
+    color: aliceblue;
+    border-color: white;
+    width: 175px;
+justify-content: space-around;
+ margin-right: 20px;
+}
+
+.button2 {
+    background-color: white;
+    width: 175px;
+justify-content: space-around;
+
+
+}
+.project2{
+    width:180px
+}
+
+.project1 {
+    display: flex;
+    text-align: start;
+    margin-left: 20px;
+   
+   
+}
+
+.project2 {
+    display: flex;
+    text-align: start;
+    margin-left: 20px;
+    justify-content: space-between;
+
+}
+.project1 h2 {
+    padding-right: 60px;
+}

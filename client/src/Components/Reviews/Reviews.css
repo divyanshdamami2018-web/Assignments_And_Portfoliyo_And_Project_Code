@@ -1,0 +1,64 @@
+.reviews {
+    margin-top: 150px;
+    margin-bottom: 100px;
+}
+
+.reviews h3 {
+    color: orange;
+    text-align: start;
+    margin-left: 20px;
+    margin-bottom: 15px;
+}
+
+.reviews h1 {
+    text-align: start;
+    margin-left: 20px;
+    margin-bottom: 40px;
+}
+
+.card {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.card_1,
+.card_2,
+.card_3 {
+    flex: 1;
+    min-width: 300px;
+    padding: 25px;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.card_1,
+.card_3 {
+    border: 2px solid black;
+}
+
+.card_2 {
+    background-color: black;
+    color: white;
+    border: 2px solid black;
+}
+
+.card_1 p,
+.card_2 p,
+.card_3 p {
+    margin: 20px 0 30px;
+    line-height: 1.6;
+}
+
+.card_2 span {
+    display: block;
+    margin-top: 20px;
+}
+
+.card_1:hover,
+.card_2:hover,
+.card_3:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+}
