@@ -1,6 +1,6 @@
 ﻿# Assignments_Portfolito_E-com_backend
 
-Assignment 1 and 2-6 are upadted 
+Assignment 1 and 2-6 are upadted and placed in brances
 portfoliyo updated
 E-com backend updated
 
