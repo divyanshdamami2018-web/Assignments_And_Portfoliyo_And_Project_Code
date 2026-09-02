@@ -1,94 +1,88 @@
 const mongoose = require("mongoose");
+const { hashPassword } = require("../utils/password");
+const { ROLE_LIST } = require("../constants/roles");
+
 const addressSchema = new mongoose.Schema({
-     label: String,
-    fullName: String,
-    phone: {
-      type: String,
-    },
-    trim: true,
-    maxlength: 256,
-    line1: {
-      type: String,
-      trim: true,
-    },
-    line2: {
-      type: String,
-      trim: true,
-    },
-    city: {
-      type: String,
-      trim: true,
-    },
-    state: {
-      type: String,
-      trim: true,
-    },
-    pinCode: {
-      type: String,
-      trim: true,
-    },
-    isDefault: {
-      type: Boolean,
-      default: false,
-    },
+        label: {
+            type: String,
+            maxLength: 120,
+            trim: true
+        },
+        street: {
+            type: String,
+            maxLength: 120,
+            trim: true
+        },
+        city:  {
+            type: String,
+            maxLength: 120,
+            trim: true
+        }, 
+        state: {
+            type: String,
+            maxLength: 120,
+            trim: true
+        }, 
+        pincode: {
+            type: Number,
+            maxLength:6,
+            trim: true
+        },
+        isDefault: { type: Boolean, default: false }
+    },{_id:true})
 
-},{_id:true});
 const userSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 128,
-  },
-  email: {
-    type: String,
-    required: true,
-    trim: true,
-    unique: true,
-    lowercase: true,
-  },
-  password: {
-    type: String,
-    required: true,
-    minlength: 6,
-    maxlength: 128,
-  },
-  phone: {
-    type: String,
-    required: true,
-    maxlength: 10,
-  },
+    name: {
+        type: String,
+        required: true,
+        trim: true,
+        maxLength: 128
+    },
+    email: {
+        type: String,
+        required: true,
+        unique: true,
+        lowercase: true
+    },
+    password: {
+        type: String,
+        required: true,
+        minlength: 6,
+        maxLength: 128,
+        select:false,
+    },
+    phone: {
+        type: String,
+        maxLength: 10,
+    },
+    role: {
+        type: String,
+        enum: ROLE_LIST,
+        default: "user",
+        index: true
+    },
+    isActive: {
+        type: String,
+        default: true
+    },
+    profilePhoto: {
+        url: {
+            type: String
+        },
+        publicId: {
+            type: String
+        }
+    },
+    shopName: {
+        type: String,
+        trim: true,
+    },
+    addresses: [addressSchema]
 
-  role: {
-    type: String,
-    enum: ["user", "seller", "admin"],
-    default: "user",
-  },
-  isActive: {
-    type: Boolean,
-    default: true,
-  },
-  avatar: {
-    type: String,
-    default:
-      "https://res.cloudinary.com/dxj0gqv1f/image/upload/v1690911685/avatar/default-avatar_ow7z6r.png",
-  },
-  shopName: {
-    type: String,
-    trim: true,
-    maxlength: 128,
-  },
-  address: [addressSchema],
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-  timestamp: {
-    type: Date,
-    default: Date.now,
-  },
-});
+},{timestamps:true});
 
-const UserModel = mongoose.model("User", userSchema);
+
+
+const UserModel= mongoose.model("user",userSchema);
 
 module.exports = UserModel;

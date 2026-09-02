@@ -1,62 +1,111 @@
-const asyncHandler = require("express-async-handler");
-const { apiResponse } = require("../../utils/apiResponse");
-const { AuthService } = require("./auth.service");
-const {
-  refreshCookieOptions,
-  accessCookieOptions,
-  signAccess_token,
-  signRefresh_token,
-} = require("../../utils/cookieOptions");
 const RefreshModel = require("../../models/refresh.model");
-const UserModel = require("../../models/user.model")
-()
+const apiError = require("../../utils/apiError");
+const apiResponse = require("../../utils/apiResponse");
+const asyncHandler = require("../../utils/asyncHandler");
+const { OK, NOT_FOUND } = require("../../utils/httpStatus");
+const { refreshCookieOptions, accessCookieOptions, signAccessToken, signRefreshToken, verifyRefreshToken } = require("../../utils/token");
+const AuthService = require("./auth.service")
 
-const genrateToken = (res,user) => {
-  const accessToken = signAccess_token(user);
-  const refreshToken = signRefresh_token(user);
+const generateToken = (res, user) => {
+    const accessToken = signAccessToken(user);
+    const refreshToken = signRefreshToken(user);
 
-  res.cookie("refreshToken", refreshToken, refreshCookieOptions);
-  res.cookie("accessToken",access.Token, accessCookieOptions);
-  return{
-    accessToken:accessToken ,
-    refreshToken:refreshToken
-  }
-};
+    res.cookie("accessToken", accessToken, accessCookieOptions);
+    res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+    return {
+        accessToken: accessToken,
+        refreshToken: refreshToken
+    }
+}
 
-//register
+// register Api Controller
 const registerController = asyncHandler(async (req, res) => {
-  const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
 
-  const userData = await AuthService.registerService({ name, email, password ,role});
+    const userData = await AuthService.registerService({ name, email, password, role });
 
- const tokens =  generateToken(res,userData.user);
+    const tokens = generateToken(res, userData.user);
 
-const refreshTokendata = await AuthService.createRefreshService(userId:userData.user.__id,token:tokens.refreshToken);
-  res.status(201).json(apiResponse(201, {data:userData,refreshToken:refreshTokendata,accessToken:tokens.accessToken}, "User created successfully"));
-});
+    const refreshTokendata = await AuthService.createRefreshService({ userId: userData.user._id, token: tokens.refreshToken });
 
-//login user
+    res.status(201).json(apiResponse(201, { data: userData }, "User Created Succesfully"));
+})
+
+// Login Api Controller
 const loginController = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+    const { email, password } = req.body;
+   
+    const result = await AuthService.loginService({ email, password });
 
-  const user = await AuthService.loginService({ email, password });
+    const tokens = generateToken(res, result.user);
+    
+    const refreshTokendata = await AuthService.createRefreshService({ userId: result.user._id, token: tokens.refreshToken });
+    
+    res.status(200).json(apiResponse(200, { userData: result.user, refreshTokendata }, 'login successfully'))
 
-  const tokens =  generateToken(res,userData.user);
-
-  res.status(200).json(apiResponse(200, result, "User logged in successfully"));
 });
 
-//refresh token
-const refreshTokenController = async (req, res) => {
-  const { refreshToken } = req.body;
-};
-// logout user
-const logoutController = async (req, res) => {
-  const { refreshToken } = req.body;
-};
 
-//reset password
-const resetPassword = async (req, res) => {
-  const { token } = req.params;
-  const { password } = req.body;
-};
+
+
+// logout Api Controller
+
+const logoutController = asyncHandler(async (req, res) => {
+    res.clearCookie("accessToken", accessCookieOptions);
+    res.clearCookie("refreshToken", refreshCookieOptions);
+
+    await AuthService.logoutService({ userID: req.user._id });
+
+    res.status(OK).json(apiResponse(OK, null, "User logout Successfully"))
+})
+
+// change-Password Api Controller
+const changePasswordController = asyncHandler(async (req, res) => {
+    // req.body capture krta hai 
+    const { oldPassword, newPassword } = req.body;
+
+    //   pass body to service 
+    await AuthService.changePasswordService({ userId: req.user._id, newPassword: newPassword, oldPassword: oldPassword });
+
+    //   send response to client
+    res.status(OK).json(apiResponse(OK, null, "Password change Successfully"))
+
+})
+
+
+
+
+
+// refresh Api Controller
+// asyncHandler -->  try/catach rapper
+// get refreshtoken from cookie
+// delete old cookie 
+// set new access token cookie
+// 
+
+
+const refreshController = asyncHandler(async (req, res) => {
+
+    const refreshToken = req.cookies.refreshToken;
+    if (!refreshToken) {
+        throw apiError(NOT_FOUND, "refresh Token not found")
+    };
+
+    const decode = verifyRefreshToken(refreshToken)
+ console.log("line 98 refresh controller", decode);
+
+  const user= await AuthService.getUserDataById({_id:decode.sub});
+    const newAccessToken = signAccessToken(user);
+          
+    res.cookie("accessToken", newAccessToken, accessCookieOptions)
+    res.status(OK).json(apiResponse(OK, null, "Access token created and set to cookies successfully"))
+})
+
+
+module.exports = {
+    registerController,
+    loginController,
+    logoutController,
+    changePasswordController,
+    refreshController
+}

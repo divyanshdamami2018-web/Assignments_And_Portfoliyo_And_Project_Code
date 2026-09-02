@@ -1,42 +1,56 @@
 const mongoose = require("mongoose");
-const categorySchema = new mongoose.Schema({
-    
-  name: {
-    type: String,
-    required: true,
-    trim: true
-  },
+const { convertToSlug, nanoId } = require("../utils/slug");
 
-  slug: {
-    type: String,
-    required: true,
-    unique: true,
-    lowercase: true,
-    index: true
-  },
 
-  image: {
-    url: String,
-    publicId: String
-  },
+const categorySchema = new mongoose.Schema(
+    {
+        name: {
+            type: String,
+            required: true,
+            trim: true
+        },
 
-  parent: {
-    type: ObjectId,
-    ref: 'Category',
-    default: null,
-    index: true
-  }, 
+        slug: {
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+            index: true
+        },
 
-  position: {
-    type: Number,
-    default: 0
-  },
+        image: {
+            url: String,
+            publicId: String
+        },
 
-  isActive: {
-    type: Boolean,
-    default: true
-  }
+        parent: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Category",
+            default: null,
+            index: true
+        },
 
+        position: {
+            type: Number,
+            default: 0
+        },
+
+        isActive: {
+            type: Boolean,
+            default: true
+        }
+    },
+    {
+        timestamps: true
+    }
+);
+
+categorySchema.pre("validate", function () {
+    if (this.isModified("name") || !this.slug) {
+        this.slug = convertToSlug(this.name);
+    }
 });
-const categoryModel = mongoose.model('Category', categorySchema);
-module.exports = categoryModel;
+
+const CategoryModel = mongoose.model("Category", categorySchema);
+
+module.exports= CategoryModel;

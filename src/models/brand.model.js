@@ -1,28 +1,44 @@
 const mongoose = require("mongoose");
-const brandSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-    unique: true,
-    trim: true
-  },
+const { convertToSlug } = require("../utils/slug");
 
-  slug: {
-    type: String,
-    required: true,
-    unique: true,
-    index: true
-  },
 
-  logo: {
-    url: String,
-    publicId: String
-  },
+const brandSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
 
-  isActive: {
-    type: Boolean,
-    default: true
-  }
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+    },
+
+    logo: {
+      url: String,
+      publicId: String,
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
+
+brandSchema.pre("validate", function () {
+    if (this.isModified("name") || !this.slug) {
+        this.slug = convertToSlug(this.name);
+    }
 });
-const brandModel = mongoose.model('Brand', brandSchema);
-module.exports = brandModel;
+
+const BrandModel = mongoose.model("Brand", brandSchema);
+
+module.exports = BrandModel;

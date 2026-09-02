@@ -1,31 +1,25 @@
-const mongoose = require("mongoose");
+const mongoose = require("mongoose")
+
 const refreshSchema = new mongoose.Schema({
-  
-  user: {
-    type: ObjectId,
-    ref: 'User',
-    required: true,
-    index: true
-  },
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        required: true,
+        index: true,
+        ref: "user"
+    },
+    token: {
+        type: String,
+        required: true,
 
-  tokenHash: {
-    type: String,
-    required: true
-  },
-
-  userAgent: String,
-
-  ip: String,
-
-  expiresAt: {
-    type: Date,
-    required: true,
-    index: {
-      expires: 0
-    }},
-  
-
-
+    },
+    expiresAt: {
+        type: Date,
+        required: true,
+        index: { expires: 0 }
+    },
 });
-const RefreshModel = mongoose.model("refreshToken",refreshSchema);
-module.exports = RefreshModel
+
+
+const RefreshModel = mongoose.model("refreshToken", refreshSchema);
+
+module.exports = RefreshModel;

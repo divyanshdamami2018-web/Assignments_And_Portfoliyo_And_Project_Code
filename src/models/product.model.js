@@ -1,126 +1,164 @@
 const mongoose = require("mongoose");
-const categorySchema = new mongoose.Schema({
-
-  title: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 140
-  },
-
-  slug: {
-    type: String,
-    required: true,
-    unique: true,
-    index: true
-  },
-
-  description: {
-    type: String,
-    maxlength: 4000
-  },
-
-  price: {
-    type: Number,
-    required: true,
-    min: 1
-  }, // selling price
-
-  mrp: {
-    type: Number,
-    required: true,
-    min: 1
-  }, // struck-through price
-
-  images: [
+const { convertToSlug, nanoId } = require("../utils/slug");
+const productSchema = new mongoose.Schema(
     {
-      url: String,
-      publicId: String
-    }
-  ], // max 5, images[0] = card image
+        title: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: 140,
+        },
 
-  video: {
-    url: String,
-    publicId: String
-  }, // optional, seller upload
+        slug: {
+            type: String,
+            required: true,
+            unique: true,
+            index: true,
+        },
 
-  category: {
-    type: ObjectId,
-    ref: 'Category',
-    required: true,
-    index: true
-  },
+        description: {
+            type: String,
+            maxlength: 4000,
+        },
 
-  subCategory: {
-    type: ObjectId,
-    ref: 'Category',
-    index: true
-  },
+        price: {
+            type: Number,
+            required: true,
+            min: 1,
+        },
 
-  brand: {
-    type: ObjectId,
-    ref: 'Brand',
-    index: true
-  },
+        mrp: {
+            type: Number,
+            required: true,
+            min: 1,
+        },
 
-  seller: {
-    type: ObjectId,
-    ref: 'User',
-    required: true,
-    index: true
-  }, // ABAC owner
+        images: [
+            {
+                url: {
+                    type: String,
+                    required: true,
+                },
+                publicId: {
+                    type: String,
+                },
+            },
+        ],
 
-  stockQty: {
-    type: Number,
-    required: true,
-    min: 0,
-    default: 0
-  }, // seller-managed, no ledger
+        video: {
+            url: {
+                type: String,
+            },
+            publicId: {
+                type: String,
+            },
+        },
 
-  tags: [
+        category: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Category",
+            required: true,
+            index: true,
+        },
+
+        subCategory: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Category",
+            index: true,
+        },
+
+        brand: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Brand",
+            index: true,
+        },
+
+        seller: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "user",
+            required: true,
+            index: true,
+        },
+
+        stockQty: {
+            type: Number,
+            required: true,
+            min: 0,
+            default: 0,
+        },
+
+        tags: [
+            {
+                type: String,
+                trim: true,
+            },
+        ],
+
+        ratingAvg: {
+            type: Number,
+            default: 0,
+            min: 0,
+            max: 5,
+        },
+
+        ratingCount: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+
+        soldCount: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+
+        isActive: {
+            type: Boolean,
+            default: true,
+            index: true,
+        },
+    },
     {
-      type: String,
-      enum: ['trending', 'top-selling', 'new']
+        timestamps: true,
     }
-  ], // seller-selected
+);
 
-  ratingAvg: {
-    type: Number,
-    default: 0,
-    min: 0,
-    max: 5
-  },
+productSchema.virtual("discountPercent").get(function () {
+    if (!this.mrp || this.mrp <= 0) return 0;
 
-  ratingCount: {
-    type: Number,
-    default: 0
-  },
-
-  soldCount: {
-    type: Number,
-    default: 0
-  }, // incremented at order placement, drives "top selling"
-
-  isActive: {
-    type: Boolean,
-    default: true
-  } ,// seller unpublish / admin takedown
-
-
-// Virtual: discountPercent
-// = Math.round(((mrp - price) / mrp) * 100)
-// Never store a derived value.
-
-// Virtual: inStock
-// = stockQty > 0
-
-// pre('validate'):
-// slug = slugify(title) + '-' + nanoid(6)
-
-// pre('validate'):
-// if (price > mrp) {
-//   throw new ValidationError('Price cannot exceed MRP');
-// }
+    return Math.round(((this.mrp - this.price) / this.mrp) * 100);
 });
-const productModel = mongoose.model('Product', categorySchema);
-module.exports = productModel;
+
+productSchema.virtual("inStock").get(function () {
+    return this.stockQty > 0;
+});
+
+productSchema.set("toJSON", {
+    virtuals: true,
+});
+
+productSchema.set("toObject", {
+    virtuals: true,
+});
+
+productSchema.pre("validate", function () {
+    if (this.isModified("title") || !this.slug) {
+        this.slug = convertToSlug(this.title);
+    }
+});
+
+
+productSchema.pre("validate", function () {
+    if (this.price > this.mrp) {
+        this.invalidate("price", "Price cannot exceed MRP");
+    }
+});
+
+productSchema.index({ isActive: 1, category: 1, price: 1 });		
+productSchema.index({ seller: 1, createdAt: -1 });
+productSchema.index({ title: 'text' });
+
+const ProductModel = mongoose.model("Product", productSchema);
+
+module.exports = ProductModel;
